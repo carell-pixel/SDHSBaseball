@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>St. Dominic Baseball — Check In</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0d1b2e; --navy-mid:#152540; --navy-light:#1e3359;
+    --carolina:#4b9cd3; --carolina-light:#7bbde0; --carolina-pale:#d0eaf7;
+    --white:#f5f8fc; --gray:#7a90aa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 16px 60px;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(45deg,transparent,transparent 44px,rgba(75,156,211,.04) 44px,rgba(75,156,211,.04) 45px),repeating-linear-gradient(-45deg,transparent,transparent 44px,rgba(75,156,211,.04) 44px,rgba(75,156,211,.04) 45px);pointer-events:none;z-index:0}
+  .container{width:100%;max-width:480px;position:relative;z-index:1}
+  .header{text-align:center;margin-bottom:26px;animation:fadeDown .6s ease both}
+  .logo-wrap{width:110px;height:110px;border-radius:50%;background:#000;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--navy),0 0 0 6px var(--carolina),0 10px 36px rgba(75,156,211,.3);overflow:hidden}
+  .logo-wrap img{width:100px;height:100px;object-fit:contain}
+  .school-label{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:5px;color:var(--carolina);text-transform:uppercase;margin-bottom:2px}
+  .team-name{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:3px;line-height:1;color:var(--white)}
+  .subtitle{font-size:13px;color:var(--gray);margin-top:6px;letter-spacing:.8px;font-weight:300}
+  .card{background:var(--navy-mid);border:1px solid rgba(75,156,211,.22);border-radius:20px;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(75,156,211,.1);animation:fadeUp .6s ease .1s both}
+  .field-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--carolina);margin-bottom:7px}
+  .field-group{margin-bottom:16px}
+  input[type=text],input[type=number],input[type=url],input[type=password]{width:100%;background:var(--navy);border:1.5px solid rgba(75,156,211,.22);border-radius:10px;padding:13px 15px;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+  input::placeholder{color:var(--gray)}
+  input:focus{border-color:var(--carolina);box-shadow:0 0 0 3px rgba(75,156,211,.15)}
+  .divider{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .divider-line{flex:1;height:1px;background:rgba(75,156,211,.15)}
+  .divider-text{font-size:10px;color:var(--gray);letter-spacing:2.5px;text-transform:uppercase;white-space:nowrap}
+  .workout-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+  .workout-btn{background:var(--navy);border:1.5px solid rgba(75,156,211,.2);border-radius:10px;padding:14px 8px;color:var(--gray);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .workout-btn .day-label{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--white)}
+  .workout-btn .day-sub{font-size:11px;color:var(--gray);font-weight:400}
+  .workout-btn:hover{border-color:var(--carolina);background:rgba(75,156,211,.07)}
+  .workout-btn.selected{background:rgba(75,156,211,.13);border-color:var(--carolina);box-shadow:0 0 0 1px var(--carolina) inset}
+  .workout-btn.selected .day-label{color:var(--carolina-light)}
+  .workout-btn.selected .day-sub{color:var(--carolina)}
+  .ts-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 0 16px;border-bottom:1px solid rgba(75,156,211,.1);margin-bottom:18px}
+  .ts-label{font-size:11px;color:var(--gray);letter-spacing:.8px;text-transform:uppercase}
+  .ts-value{font-size:13px;color:var(--carolina-pale);font-weight:500}
+  .submit-btn{width:100%;background:linear-gradient(135deg,var(--carolina) 0%,var(--carolina-light) 100%);border:none;border-radius:12px;padding:16px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--navy);cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .15s;box-shadow:0 4px 20px rgba(75,156,211,.35);display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+  .submit-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent);border-radius:12px}
+  .submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(75,156,211,.5)}
+  .submit-btn:disabled{opacity:.5;cursor:not-allowed}
+  .spinner{width:18px;height:18px;border:2px solid rgba(13,27,46,.3);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;display:none}
+  .submit-btn.loading .spinner{display:block}
+  .submit-btn.loading .btn-text{display:none}
+  /* success */
+  .success-view{display:none;animation:fadeUp .5s ease both}
+  .success-header{text-align:center;padding:4px 0 18px;border-bottom:1px solid rgba(75,156,211,.12);margin-bottom:18px}
+  .checkmark{width:60px;height:60px;border-radius:50%;background:rgba(46,204,113,.12);border:2px solid rgba(46,204,113,.4);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both}
+  .success-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--white)}
+  .success-meta{font-size:13px;color:var(--gray);margin-top:3px}
+  .success-meta span{color:var(--carolina-light);font-weight:500}
+  .workout-display{background:var(--navy);border:1px solid rgba(75,156,211,.18);border-radius:14px;padding:20px;margin-bottom:18px}
+  .workout-display-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--carolina);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .workout-empty{font-size:13px;color:var(--gray);font-style:italic;text-align:center;padding:18px 0}
+  .workout-section{margin-bottom:16px}
+  .workout-section:last-child{margin-bottom:0}
+  .ws-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:var(--carolina-pale);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid rgba(75,156,211,.12)}
+  .ws-content{font-size:13px;color:#c8d8e8;line-height:1.9;white-space:pre-wrap}
+  .another-btn{width:100%;background:transparent;border:1.5px solid rgba(75,156,211,.3);border-radius:10px;padding:13px;color:var(--carolina);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;letter-spacing:.4px}
+  .another-btn:hover{background:rgba(75,156,211,.09)}
+  /* settings */
+  .settings-toggle{text-align:center;margin-top:16px;animation:fadeUp .6s ease .2s both}
+  .settings-link{font-size:12px;color:rgba(122,144,170,.45);cursor:pointer;letter-spacing:.4px;transition:color .2s;background:none;border:none;font-family:'DM Sans',sans-serif}
+  .settings-link:hover{color:var(--gray)}
+  .settings-panel{display:none;background:var(--navy-mid);border:1px solid rgba(75,156,211,.15);border-radius:16px;padding:22px;margin-top:12px}
+  .settings-panel.open{display:block;animation:fadeUp .3s ease both}
+  .settings-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:var(--carolina);margin-bottom:14px}
+  .tab-bar{display:flex;gap:6px;margin-bottom:20px;background:var(--navy);border-radius:10px;padding:4px}
+  .tab-btn{flex:1;background:transparent;border:none;border-radius:8px;padding:8px 4px;font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;color:var(--gray);cursor:pointer;transition:all .2s}
+  .tab-btn.active{background:var(--navy-mid);color:var(--carolina);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .workout-editor{display:none}
+  .workout-editor.active{display:block}
+  .editor-day-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .edt-btn{background:var(--navy);border:1.5px solid rgba(75,156,211,.2);border-radius:8px;padding:7px 12px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--gray);cursor:pointer;transition:all .15s}
+  .edt-btn.active{background:rgba(75,156,211,.13);border-color:var(--carolina);color:var(--carolina-light)}
+  .section-editor{background:var(--navy);border:1px solid rgba(75,156,211,.15);border-radius:10px;padding:14px;margin-bottom:12px}
+  .section-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .section-name-input{flex:1;background:transparent;border:none;border-bottom:1px solid rgba(75,156,211,.25);border-radius:0;padding:6px 4px;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--carolina-pale);outline:none}
+  .section-name-input::placeholder{color:rgba(75,156,211,.3)}
+  .del-btn{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.25);border-radius:6px;padding:5px 9px;color:#e74c3c;font-size:12px;cursor:pointer;flex-shrink:0}
+  textarea{width:100%;background:transparent;border:1px solid rgba(75,156,211,.15);border-radius:8px;padding:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:#c8d8e8;line-height:1.8;resize:vertical;outline:none;min-height:90px;transition:border-color .2s}
+  textarea::placeholder{color:rgba(122,144,170,.4)}
+  textarea:focus{border-color:rgba(75,156,211,.4)}
+  .add-section-btn{width:100%;background:transparent;border:1.5px dashed rgba(75,156,211,.25);border-radius:10px;padding:11px;color:var(--gray);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;margin-bottom:14px}
+  .add-section-btn:hover{border-color:var(--carolina);color:var(--carolina)}
+  .save-workout-btn{width:100%;background:linear-gradient(135deg,var(--carolina),var(--carolina-light));border:none;border-radius:10px;padding:13px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:3px;color:var(--navy);cursor:pointer;box-shadow:0 4px 16px rgba(75,156,211,.3)}
+  .save-workout-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(75,156,211,.45)}
+  .sheets-editor{display:none}
+  .sheets-editor.active{display:block}
+  .settings-row{display:flex;gap:8px;margin-bottom:10px}
+  .settings-row input{flex:1;font-size:13px;padding:10px 13px}
+  .save-btn{background:var(--carolina);border:none;border-radius:8px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap}
+  .settings-note{font-size:11px;color:var(--gray);line-height:1.7;margin-top:8px}
+  .settings-note a{color:var(--carolina);text-decoration:none}
+  .guide{display:none;margin-top:14px;border-top:1px solid rgba(75,156,211,.12);padding-top:14px}
+  .guide ol{font-size:12px;color:var(--gray);line-height:2.1;padding-left:16px}
+  .guide ol strong{color:var(--white)}
+  .code-block{background:var(--navy);border:1px solid rgba(75,156,211,.2);border-radius:8px;padding:14px;margin-top:10px;position:relative}
+  .copy-btn{position:absolute;top:8px;right:8px;background:rgba(75,156,211,.15);border:1px solid rgba(75,156,211,.3);border-radius:6px;padding:4px 10px;color:var(--carolina);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+  pre{font-size:11px;color:#7ecfff;white-space:pre-wrap;line-height:1.6;font-family:monospace;overflow-x:auto}
+  /* pin modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--navy-mid);border:1px solid rgba(75,156,211,.25);border-radius:18px;padding:28px 24px;width:100%;max-width:340px;animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both}
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--white);margin-bottom:4px}
+  .modal-sub{font-size:13px;color:var(--gray);margin-bottom:18px}
+  .modal-actions{display:flex;gap:10px;margin-top:16px}
+  .modal-cancel{flex:1;background:transparent;border:1.5px solid rgba(75,156,211,.25);border-radius:9px;padding:12px;color:var(--gray);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer}
+  .modal-submit{flex:2;background:var(--carolina);border:none;border-radius:9px;padding:12px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--navy);cursor:pointer}
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);padding:12px 22px;border-radius:12px;font-size:14px;font-weight:500;text-align:center;max-width:340px;width:calc(100% - 32px);z-index:300;transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.success{background:linear-gradient(135deg,#0f3324,#164d34);border:1px solid rgba(46,204,113,.35);color:#6effc0}
+  .toast.error{background:linear-gradient(135deg,#3c0f0f,#5c1f1f);border:1px solid rgba(231,76,60,.35);color:#ffb3b3}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo-wrap"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAkACQAAD/4QECRXhpZgAATU0AKgAAAAgABwEOAAIAAAALAAAAYgESAAMAAAABAAEAAAEaAAUAAAABAAAAbgEbAAUAAAABAAAAdgEoAAMAAAABAAIAAAEyAAIAAAAUAAAAfodpAAQAAAABAAAAkgAAAABTY3JlZW5zaG90AAAAAACQAAAAAQAAAJAAAAABMjAyNjowNDoyMCAxMjozNDoyNgAABZADAAIAAAAUAAAA1JKGAAcAAAASAAAA6KABAAMAAAAB//8AAKACAAQAAAABAAAEm6ADAAQAAAABAAADzwAAAAAyMDI2OjA0OjIwIDEyOjM0OjI2AEFTQ0lJAAAAU2NyZWVuc2hvdP/tAG5QaG90b3Nob3AgMy4wADhCSU0EBAAAAAAANhwBWgADGyVHHAIAAAIAAhwCeAAKU2NyZWVuc2hvdBwCPAAGMTIzNDI2HAI3AAgyMDI2MDQyMDhCSU0EJQAAAAAAEFPNV+vnhm0JltXGUHB15k3/4gIoSUNDX1BST0ZJTEUAAQEAAAIYYXBwbAQAAABtbnRyUkdCIFhZWiAH5gABAAEAAAAAAABhY3NwQVBQTAAAAAAAAAAAAAAAAAAAAAAAAAD21QABAAAAANMsWFlaIAAAAAAAAIPfAAA9v////7tYWVogAAAAAAAASr8AALE3AAAKuVhZWiAAAAAAAAAoOAAAEQsAAMi5cGFyYQAAAAAAAwAAAAJmZgAA8qcAAA1ZAAAT0AAACltzZjMyAAAAAAABDEIAAAXe///zJgAAB5MAAP2Q///7ov///aMAAAPcAADAbv/AABEIA88EmwMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQAAAAAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD/9KKKKAH//1v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/0v5/6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9L+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9L+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9L+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9L+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9L+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==" alt="St. Dominic Baseball" /></div>
+    <div class="school-label">Workout Check-In</div>
+    <div class="team-name">St. Dominic Baseball</div>
+    <div class="subtitle">Sign in to log your attendance</div>
+  </div>
+
+  <div class="card">
+    <div id="formView">
+      <div class="ts-bar">
+        <span class="ts-label">Checking in</span>
+        <span class="ts-value" id="liveClock"></span>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Full Name</div>
+        <input type="text" id="playerName" placeholder="First Last" autocomplete="name" autocorrect="off" />
+      </div>
+      <div class="field-group">
+        <div class="field-label">Graduation Year</div>
+        <input type="number" id="gradYear" placeholder="e.g. 2026" min="2024" max="2032" />
+      </div>
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">Select Workout</div><div class="divider-line"></div></div>
+      <div class="workout-grid" id="workoutGrid">
+        <button class="workout-btn" data-value="Day 1"><span class="day-label">Day 1</span><span class="day-sub">Tap to select</span></button>
+        <button class="workout-btn" data-value="Day 2"><span class="day-label">Day 2</span><span class="day-sub">Tap to select</span></button>
+        <button class="workout-btn" data-value="Day 3"><span class="day-label">Day 3</span><span class="day-sub">Tap to select</span></button>
+        <button class="workout-btn" data-value="Mobility Series"><span class="day-label">Mobility</span><span class="day-sub">Series</span></button>
+      </div>
+      <button class="submit-btn" id="submitBtn" onclick="handleCheckin()">
+        <div class="spinner"></div><span class="btn-text">&#9889; CHECK IN</span>
+      </button>
+    </div>
+
+    <div id="successView" class="success-view">
+      <div class="success-header">
+        <div class="checkmark">&#10003;</div>
+        <div class="success-name" id="successName"></div>
+        <div class="success-meta" id="successMeta"></div>
+      </div>
+      <div class="workout-display">
+        <div class="workout-display-title"><span>&#128170;</span><span id="workoutDisplayTitle"></span></div>
+        <div id="workoutContent"></div>
+      </div>
+      <button class="another-btn" onclick="resetForm()">&#8592; Check in another player</button>
+    </div>
+  </div>
+
+  <div class="settings-toggle">
+    <button class="settings-link" onclick="promptCoachPin()">&#9881; Coach Settings</button>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-title">Coach Dashboard</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('workouts',this)">Workouts</button>
+      <button class="tab-btn" onclick="switchTab('sheets',this)">Google Sheets</button>
+    </div>
+
+    <div class="workout-editor active" id="tab-workouts">
+      <div class="editor-day-tabs">
+        <button class="edt-btn active" onclick="switchDay('Day 1',this)">Day 1</button>
+        <button class="edt-btn" onclick="switchDay('Day 2',this)">Day 2</button>
+        <button class="edt-btn" onclick="switchDay('Day 3',this)">Day 3</button>
+        <button class="edt-btn" onclick="switchDay('Mobility Series',this)">Mobility Series</button>
+      </div>
+      <div id="sectionEditors"></div>
+      <button class="add-section-btn" onclick="addSection()">+ Add Section</button>
+      <button class="save-workout-btn" onclick="saveWorkout()">Save Workout</button>
+    </div>
+
+    <div class="sheets-editor" id="tab-sheets">
+      <div class="field-label" style="margin-bottom:7px">Apps Script Web App URL</div>
+      <div class="settings-row">
+        <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." />
+        <button class="save-btn" onclick="saveSheetSettings()">Save</button>
+      </div>
+      <p class="settings-note">Paste your deployment URL above.<br><a href="#" onclick="showGuide(event)">Setup instructions &#8595;</a></p>
+      <div class="guide" id="setupGuide">
+        <div class="settings-title" style="margin-top:4px">Setup Instructions</div>
+        <ol>
+          <li>Open <a href="https://sheets.google.com" target="_blank">Google Sheets</a> &#8594; create a tab named <strong>Attendance</strong></li>
+          <li>Click <strong>Extensions &#8594; Apps Script</strong></li>
+          <li>Paste the code below and save</li>
+          <li>Click <strong>Deploy &#8594; New deployment &#8594; Web App</strong></li>
+          <li>Set <em>"Who has access"</em> to <strong>Anyone</strong> &#8594; Deploy</li>
+          <li>Copy the Web App URL &#8594; paste above &#8594; Save</li>
+        </ol>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode()">Copy</button>
+          <pre id="scriptCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet()
+              .getSheetByName("Attendance");
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp","Name","Grad Year","Workout Type","Date"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.timestamp,
+    data.name,
+    data.gradYear,
+    data.workoutType,
+    data.date
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({status:"ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pinModal">
+  <div class="modal">
+    <div class="modal-title">Coach Access</div>
+    <div class="modal-sub">Enter your 4-digit PIN to manage workouts</div>
+    <input type="password" id="pinInput" placeholder="&#8226;&#8226;&#8226;&#8226;" maxlength="4" inputmode="numeric" onkeydown="if(event.key==='Enter')verifyPin()" />
+    <div style="font-size:11px;color:var(--gray);margin-top:8px">Default PIN: <strong style="color:var(--carolina-pale)">1234</strong></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-submit" onclick="verifyPin()">ENTER</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORKOUTS_KEY='sd_workouts', PIN_KEY='sd_pin', SHEET_KEY='sd_script_url', LOG_KEY='sd_log';
+const DEFAULT_WORKOUTS={
+  'Day 1':[{title:'Warm-Up',content:''},{title:'Main Workout',content:''}],
+  'Day 2':[{title:'Warm-Up',content:''},{title:'Main Workout',content:''}],
+  'Day 3':[{title:'Warm-Up',content:''},{title:'Main Workout',content:''}],
+  'Mobility Series':[{title:'Notes',content:''}]
+};
+let selectedWorkout=null, currentEditorDay='Day 1';
+let workouts=JSON.parse(localStorage.getItem(WORKOUTS_KEY)||'null')||DEFAULT_WORKOUTS;
+let scriptUrl=localStorage.getItem(SHEET_KEY)||'';
+let coachPin=localStorage.getItem(PIN_KEY)||'1234';
+
+function updateClock(){
+  document.getElementById('liveClock').textContent=
+    new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+
+    new Date().toLocaleDateString([],{month:'short',day:'numeric'});
+}
+updateClock(); setInterval(updateClock,1000);
+
+document.getElementById('workoutGrid').addEventListener('click',e=>{
+  const btn=e.target.closest('.workout-btn');
+  if(!btn)return;
+  document.querySelectorAll('.workout-btn').forEach(b=>{
+    b.classList.remove('selected');
+    b.querySelector('.day-sub').textContent=b.dataset.value==='Mobility Series'?'Series':'Tap to select';
+  });
+  btn.classList.add('selected');
+  selectedWorkout=btn.dataset.value;
+  btn.querySelector('.day-sub').textContent='✓ Selected';
+});
+
+async function handleCheckin(){
+  const name=document.getElementById('playerName').value.trim();
+  const gradYear=document.getElementById('gradYear').value.trim();
+  if(!name)return showToast('Please enter your name.','error');
+  if(!gradYear||gradYear<2024||gradYear>2032)return showToast('Enter a valid graduation year.','error');
+  if(!selectedWorkout)return showToast('Select a workout type.','error');
+  const btn=document.getElementById('submitBtn');
+  btn.classList.add('loading');btn.disabled=true;
+  const now=new Date();
+  const payload={name,gradYear,workoutType:selectedWorkout,timestamp:now.toLocaleString(),date:now.toLocaleDateString()};
+  if(scriptUrl){try{await fetch(scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}catch(e){}}
+  const log=JSON.parse(localStorage.getItem(LOG_KEY)||'[]');log.push(payload);localStorage.setItem(LOG_KEY,JSON.stringify(log));
+  btn.classList.remove('loading');btn.disabled=false;
+  document.getElementById('successName').textContent=name;
+  document.getElementById('successMeta').innerHTML=`Class of <span>'${gradYear.slice(-2)}</span> · <span>${selectedWorkout}</span> · <span>${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>`;
+  renderWorkoutDisplay(selectedWorkout);
+  document.getElementById('formView').style.display='none';
+  document.getElementById('successView').style.display='block';
+  showToast(scriptUrl?'✓ Logged to Google Sheets!':'✓ Checked in!','success');
+}
+
+function renderWorkoutDisplay(day){
+  document.getElementById('workoutDisplayTitle').textContent=day+" — Today's Workout";
+  const container=document.getElementById('workoutContent');
+  const sections=workouts[day]||[];
+  const has=sections.some(s=>s.title||s.content);
+  if(!has){container.innerHTML='<div class="workout-empty">No workout posted yet for '+day+'.<br>Coach can add it in Settings.</div>';return;}
+  container.innerHTML=sections.map(s=>`<div class="workout-section">${s.title?`<div class="ws-title">${esc(s.title)}</div>`:''} ${s.content?`<div class="ws-content">${esc(s.content)}</div>`:''}</div>`).join('');
+}
+
+function resetForm(){
+  document.getElementById('playerName').value='';
+  document.getElementById('gradYear').value='';
+  document.querySelectorAll('.workout-btn').forEach(b=>{b.classList.remove('selected');b.querySelector('.day-sub').textContent=b.dataset.value==='Mobility Series'?'Series':'Tap to select';});
+  selectedWorkout=null;
+  document.getElementById('formView').style.display='block';
+  document.getElementById('successView').style.display='none';
+}
+
+function promptCoachPin(){
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(()=>document.getElementById('pinInput').focus(),100);
+}
+function closeModal(){document.getElementById('pinModal').classList.remove('open');}
+function verifyPin(){
+  if(document.getElementById('pinInput').value===coachPin){closeModal();openSettings();}
+  else{showToast('Incorrect PIN','error');document.getElementById('pinInput').value='';}
+}
+function openSettings(){
+  const p=document.getElementById('settingsPanel');
+  p.classList.add('open');
+  if(scriptUrl)document.getElementById('scriptUrl').value=scriptUrl;
+  renderSectionEditors('Day 1');
+  document.querySelectorAll('.edt-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  currentEditorDay='Day 1';
+  setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  ['workouts','sheets'].forEach(t=>document.getElementById('tab-'+t).classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+function switchDay(day,el){
+  currentEditorDay=day;
+  document.querySelectorAll('.edt-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+  renderSectionEditors(day);
+}
+function renderSectionEditors(day){
+  const sections=workouts[day]||[];
+  const c=document.getElementById('sectionEditors');
+  c.innerHTML=sections.map((s,i)=>`
+    <div class="section-editor">
+      <div class="section-row">
+        <input class="section-name-input" type="text" placeholder="SECTION TITLE" value="${esc(s.title)}" data-field="title" data-idx="${i}" />
+        <button class="del-btn" onclick="deleteSection(${i})">&#10005;</button>
+      </div>
+      <textarea placeholder="Enter exercises, sets, reps, notes..." data-field="content" data-idx="${i}">${esc(s.content)}</textarea>
+    </div>`).join('');
+  c.querySelectorAll('input[data-field],textarea[data-field]').forEach(el=>{
+    el.addEventListener('input',()=>{workouts[currentEditorDay][+el.dataset.idx][el.dataset.field]=el.value;});
+  });
+}
+function addSection(){
+  if(!workouts[currentEditorDay])workouts[currentEditorDay]=[];
+  workouts[currentEditorDay].push({title:'',content:''});
+  renderSectionEditors(currentEditorDay);
+}
+function deleteSection(i){workouts[currentEditorDay].splice(i,1);renderSectionEditors(currentEditorDay);}
+function saveWorkout(){localStorage.setItem(WORKOUTS_KEY,JSON.stringify(workouts));showToast('✓ Workout saved!','success');}
+function saveSheetSettings(){scriptUrl=document.getElementById('scriptUrl').value.trim();localStorage.setItem(SHEET_KEY,scriptUrl);showToast('✓ Settings saved!','success');}
+function showGuide(e){e.preventDefault();document.getElementById('setupGuide').style.display='block';}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('scriptCode').textContent).then(()=>showToast('Code copied!','success'));}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+let toastTimer;
+function showToast(msg,type){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type}`;
+  setTimeout(()=>t.classList.add('show'),10);clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+document.getElementById('pinModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+</script>
+</body>
+</html>
